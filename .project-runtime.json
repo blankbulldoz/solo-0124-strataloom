@@ -1,0 +1,66 @@
+{
+  "project_shape": "fullstack",
+  "language": "HTML + Python",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".js",
+    ".css"
+  ],
+  "build_command": "python3 -m compileall -q loom examples server.py",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "catalog",
+      "command": "python3 -m examples.walk catalog"
+    },
+    {
+      "workflow_id": "plan",
+      "command": "python3 -m examples.walk plan"
+    },
+    {
+      "workflow_id": "ranges",
+      "command": "python3 -m examples.walk ranges"
+    },
+    {
+      "workflow_id": "preview",
+      "command": "python3 -m examples.walk preview"
+    },
+    {
+      "workflow_id": "raw",
+      "command": "python3 -m examples.walk raw"
+    },
+    {
+      "workflow_id": "locate",
+      "command": "python3 -m examples.walk locate"
+    },
+    {
+      "workflow_id": "distribution",
+      "command": "python3 -m examples.walk distribution"
+    },
+    {
+      "workflow_id": "compare",
+      "command": "python3 -m examples.walk compare"
+    },
+    {
+      "workflow_id": "switch",
+      "command": "python3 -m examples.walk switch"
+    },
+    {
+      "workflow_id": "restore",
+      "command": "python3 -m examples.walk restore"
+    },
+    {
+      "workflow_id": "state",
+      "command": "python3 -m examples.walk state"
+    },
+    {
+      "workflow_id": "receipt",
+      "command": "python3 -m examples.walk receipt"
+    },
+    {
+      "workflow_id": "latency",
+      "command": "python3 -m examples.walk latency"
+    }
+  ]
+}

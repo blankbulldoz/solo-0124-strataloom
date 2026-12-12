@@ -1,0 +1,452 @@
+{
+  "project_shape": "fullstack",
+  "language": "HTML + Python",
+  "name": "层梭 Strataloom",
+  "modules": [
+    {
+      "id": "transport",
+      "name": "请求生命周期与响应写出",
+      "path": "loom/transport.py",
+      "consumers": [
+        "server.py"
+      ]
+    },
+    {
+      "id": "assets",
+      "name": "静态工作面载入",
+      "path": "loom/assets.py",
+      "consumers": [
+        "transport"
+      ]
+    },
+    {
+      "id": "response",
+      "name": "二进制和结构响应封装",
+      "path": "loom/response.py",
+      "consumers": [
+        "service",
+        "transport",
+        "assets"
+      ]
+    },
+    {
+      "id": "service",
+      "name": "选区分派与在途交付",
+      "path": "loom/service.py",
+      "consumers": [
+        "transport"
+      ]
+    },
+    {
+      "id": "geometry",
+      "name": "末点约束和序号反查",
+      "path": "loom/geometry.py",
+      "consumers": [
+        "service",
+        "media",
+        "presets",
+        "layout",
+        "extraction",
+        "samples"
+      ]
+    },
+    {
+      "id": "validation",
+      "name": "类型与范围拒绝",
+      "path": "loom/validation.py",
+      "consumers": [
+        "service",
+        "transport",
+        "revisions",
+        "runtime",
+        "inspection",
+        "comparison",
+        "assets",
+        "geometry"
+      ]
+    },
+    {
+      "id": "samples",
+      "name": "复卷区域变换",
+      "path": "loom/samples.py",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "id": "media",
+      "name": "临时卷与位置读计量",
+      "path": "loom/media.py",
+      "consumers": [
+        "service",
+        "extraction"
+      ]
+    },
+    {
+      "id": "spans",
+      "name": "物理区间生成和读量估计",
+      "path": "loom/spans.py",
+      "consumers": [
+        "service",
+        "revisions",
+        "inspection",
+        "comparison",
+        "extraction"
+      ]
+    },
+    {
+      "id": "layout",
+      "name": "行内采样与轴序排列",
+      "path": "loom/layout.py",
+      "consumers": [
+        "extraction"
+      ]
+    },
+    {
+      "id": "extraction",
+      "name": "取数、定位与内容摘要",
+      "path": "loom/extraction.py",
+      "consumers": [
+        "service",
+        "comparison"
+      ]
+    },
+    {
+      "id": "summary",
+      "name": "采样图和全量分布",
+      "path": "loom/summary.py",
+      "consumers": [
+        "service"
+      ]
+    },
+    {
+      "id": "comparison",
+      "name": "同窗双档试读",
+      "path": "loom/comparison.py",
+      "consumers": [
+        "service"
+      ]
+    },
+    {
+      "id": "runtime",
+      "name": "实例锁及代次交接",
+      "path": "loom/runtime.py",
+      "consumers": [
+        "service"
+      ]
+    },
+    {
+      "id": "activity",
+      "name": "在途绑定和最近秩统计",
+      "path": "loom/activity.py",
+      "consumers": [
+        "runtime"
+      ]
+    },
+    {
+      "id": "revisions",
+      "name": "有界历史与条件复原",
+      "path": "loom/revisions.py",
+      "consumers": [
+        "runtime"
+      ]
+    },
+    {
+      "id": "process",
+      "name": "进程资源实测",
+      "path": "loom/process.py",
+      "consumers": [
+        "runtime"
+      ]
+    },
+    {
+      "id": "presets",
+      "name": "预置输入与选区描述",
+      "path": "loom/presets.py",
+      "consumers": [
+        "service"
+      ]
+    },
+    {
+      "id": "inspection",
+      "name": "区间翻页和回执归属",
+      "path": "loom/inspection.py",
+      "consumers": [
+        "service"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "catalog",
+      "name": "取卷与预置",
+      "entry": "POST /loom/catalog",
+      "steps": [
+        "取卷与预置",
+        "两份内容摘要及六种窗口"
+      ],
+      "module_ids": [
+        "transport",
+        "service",
+        "media",
+        "samples",
+        "presets"
+      ],
+      "success": "两份内容摘要及六种窗口",
+      "failure": "启动时介质无法生成则停止服务",
+      "verification": "python3 -m examples.walk catalog"
+    },
+    {
+      "id": "plan",
+      "name": "估计三档",
+      "entry": "POST /loom/plan",
+      "steps": [
+        "估计三档",
+        "位置读次数和额外字节"
+      ],
+      "module_ids": [
+        "transport",
+        "service",
+        "geometry",
+        "spans",
+        "validation"
+      ],
+      "success": "位置读次数和额外字节",
+      "failure": "末点超界拒绝",
+      "verification": "python3 -m examples.walk plan"
+    },
+    {
+      "id": "ranges",
+      "name": "浏览文件区间",
+      "entry": "POST /loom/ranges",
+      "steps": [
+        "浏览文件区间",
+        "半开范围和下一页"
+      ],
+      "module_ids": [
+        "transport",
+        "service",
+        "inspection",
+        "geometry",
+        "spans"
+      ],
+      "success": "半开范围和下一页",
+      "failure": "超出区间数拒绝",
+      "verification": "python3 -m examples.walk ranges"
+    },
+    {
+      "id": "preview",
+      "name": "读取预览",
+      "entry": "POST /loom/preview",
+      "steps": [
+        "读取预览",
+        "首平面和整窗摘要"
+      ],
+      "module_ids": [
+        "transport",
+        "service",
+        "runtime",
+        "extraction",
+        "layout",
+        "summary"
+      ],
+      "success": "首平面和整窗摘要",
+      "failure": "选区超限拒绝",
+      "verification": "python3 -m examples.walk preview"
+    },
+    {
+      "id": "raw",
+      "name": "下载切片",
+      "entry": "POST /loom/raw",
+      "steps": [
+        "下载切片",
+        "指定轴序的原始字节和代次"
+      ],
+      "module_ids": [
+        "transport",
+        "service",
+        "runtime",
+        "extraction",
+        "media",
+        "spans",
+        "layout",
+        "response"
+      ],
+      "success": "指定轴序的原始字节和代次",
+      "failure": "短读到文件末尾拒绝",
+      "verification": "python3 -m examples.walk raw"
+    },
+    {
+      "id": "locate",
+      "name": "按序号定位",
+      "entry": "POST /loom/locate",
+      "steps": [
+        "按序号定位",
+        "原坐标及偏移值"
+      ],
+      "module_ids": [
+        "transport",
+        "service",
+        "extraction",
+        "geometry",
+        "media",
+        "validation"
+      ],
+      "success": "原坐标及偏移值",
+      "failure": "序号等于点数即拒绝",
+      "verification": "python3 -m examples.walk locate"
+    },
+    {
+      "id": "distribution",
+      "name": "计算值分布",
+      "entry": "POST /loom/distribution",
+      "steps": [
+        "计算值分布",
+        "全量分桶和极值"
+      ],
+      "module_ids": [
+        "transport",
+        "service",
+        "extraction",
+        "media",
+        "summary"
+      ],
+      "success": "全量分桶和极值",
+      "failure": "无效步距拒绝",
+      "verification": "python3 -m examples.walk distribution"
+    },
+    {
+      "id": "compare",
+      "name": "同窗试读",
+      "entry": "POST /loom/compare",
+      "steps": [
+        "同窗试读",
+        "两次实际读数和字节比较"
+      ],
+      "module_ids": [
+        "transport",
+        "service",
+        "comparison",
+        "runtime",
+        "extraction",
+        "spans"
+      ],
+      "success": "两次实际读数和字节比较",
+      "failure": "相同档位拒绝",
+      "verification": "python3 -m examples.walk compare"
+    },
+    {
+      "id": "switch",
+      "name": "在线启用",
+      "entry": "POST /loom/switch",
+      "steps": [
+        "在线启用",
+        "新代与在途号"
+      ],
+      "module_ids": [
+        "transport",
+        "service",
+        "runtime",
+        "revisions",
+        "activity"
+      ],
+      "success": "新代与在途号",
+      "failure": "旧前提冲突",
+      "verification": "python3 -m examples.walk switch"
+    },
+    {
+      "id": "restore",
+      "name": "复原设置",
+      "entry": "POST /loom/restore",
+      "steps": [
+        "复原设置",
+        "历史档位成为更高的新代"
+      ],
+      "module_ids": [
+        "transport",
+        "service",
+        "runtime",
+        "revisions",
+        "activity"
+      ],
+      "success": "历史档位成为更高的新代",
+      "failure": "历史过期拒绝",
+      "verification": "python3 -m examples.walk restore"
+    },
+    {
+      "id": "state",
+      "name": "查看现场",
+      "entry": "POST /loom/state",
+      "steps": [
+        "查看现场",
+        "进程、代次及活动窗口"
+      ],
+      "module_ids": [
+        "transport",
+        "service",
+        "runtime",
+        "process",
+        "activity",
+        "revisions"
+      ],
+      "success": "进程、代次及活动窗口",
+      "failure": "未知操作返回未找到",
+      "verification": "python3 -m examples.walk state"
+    },
+    {
+      "id": "receipt",
+      "name": "追查单次回执",
+      "entry": "POST /loom/receipt",
+      "steps": [
+        "追查单次回执",
+        "在途或完成明细"
+      ],
+      "module_ids": [
+        "transport",
+        "service",
+        "inspection",
+        "activity",
+        "runtime"
+      ],
+      "success": "在途或完成明细",
+      "failure": "实例冲突或回执已过期",
+      "verification": "python3 -m examples.walk receipt"
+    },
+    {
+      "id": "latency",
+      "name": "按代查耗时",
+      "entry": "POST /loom/latency",
+      "steps": [
+        "按代查耗时",
+        "最近秩耗时和失败样本"
+      ],
+      "module_ids": [
+        "transport",
+        "service",
+        "runtime",
+        "activity",
+        "validation"
+      ],
+      "success": "最近秩耗时和失败样本",
+      "failure": "未来代拒绝",
+      "verification": "python3 -m examples.walk latency"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "resource_lifecycle",
+      "lineage",
+      "capacity",
+      "export_freeze",
+      "ranking_reorder",
+      "policy_rules",
+      "snapshot_consistency",
+      "concurrency",
+      "versioning_audit",
+      "recovery_rollback",
+      "time_semantics",
+      "state_machine",
+      "error_propagation"
+    ]
+  }
+}

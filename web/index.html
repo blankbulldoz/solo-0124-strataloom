@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>层梭 · 采样体切片</title>
+    <link rel="stylesheet" href="/loom.css" />
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <img src="/mark.svg" width="32" alt="" /><strong>层梭</strong
+        ><span class="rule"></span>采样体切片<span class="push"></span
+        ><span id="online">正在连接</span><span id="pid"></span>
+      </div>
+    </header>
+    <main>
+      <section class="title">
+        <div>
+          <h1>切片工作面</h1>
+          <p id="source">正在读取卷信息</p>
+        </div>
+        <nav>
+          <button id="refresh">刷新现场</button
+          ><button class="solid" id="download">↓ 下载原始切片</button>
+        </nav>
+      </section>
+      <p id="notice" role="status" hidden></p>
+      <div class="desk">
+        <section class="panel inputs">
+          <h2>取样范围</h2>
+          <div class="pair">
+            <label
+              >采样体<select id="volume">
+                <option value="first">初卷</option>
+                <option value="second">复卷</option>
+              </select></label
+            ><label>输出轴序<select id="order"></select></label>
+          </div>
+          <h3>预置窗口</h3>
+          <div id="cases"></div>
+          <div class="coords" id="coords">
+            <small>维度</small><small>起点</small><small>点数</small
+            ><small>步距</small>
+          </div>
+          <div id="windowSize"></div>
+          <button id="preview" class="solid full">读取并预览</button>
+        </section>
+        <section class="panel result">
+          <div class="row">
+            <h2>切片预览</h2>
+            <span id="receipt"></span>
+          </div>
+          <div id="plane">
+            <canvas
+              id="image"
+              width="800"
+              height="360"
+              aria-label="输出首平面采样点"
+            ></canvas>
+            <div class="legend">
+              <span id="cursor">移动指针查看采样值</span><span>0</span><i></i
+              ><span>65,535</span>
+            </div>
+          </div>
+          <div id="facts" class="stats"></div>
+          <details>
+            <summary>原始值与摘要</summary>
+            <p id="edge"></p>
+            <code id="digest"></code>
+          </details>
+          <div class="row tools">
+            <label
+              >输出序号
+              <input type="number" value="0" id="index" min="0" /></label
+            ><button id="locate">定位原点</button
+            ><button id="distribution">统计全窗</button>
+          </div>
+          <output id="detail"></output>
+        </section>
+        <section class="panel controls">
+          <h2>在线取数</h2>
+          <div class="current">
+            <span id="mode"></span><small id="epoch"></small>
+          </div>
+          <label
+            >候选档位<select id="candidate">
+              <option value="exact">精读</option>
+              <option value="row" selected>行读</option>
+              <option value="wide">宽读</option>
+            </select></label
+          >
+          <p id="hint"></p>
+          <div class="pair">
+            <button id="plan">估算读量</button
+            ><button id="compare">同窗试读</button>
+          </div>
+          <details class="ranges">
+            <summary>查看候选档的文件区间</summary>
+            <button id="ranges">从头查看</button>
+            <button id="more" hidden>下一页</button
+            ><output id="rangeData"></output>
+          </details>
+          <div id="comparison">试读只比较两次结果，不改变当前档位。</div>
+          <button id="switch" class="solid full">在当前进程启用</button>
+          <hr />
+          <label>保留的历史代<select id="history"></select></label
+          ><button id="restore" class="full">恢复所选设置</button>
+        </section>
+      </div>
+      <section class="panel activity">
+        <div class="row">
+          <h2>请求现场</h2>
+          <label class="auto"
+            ><input type="checkbox" checked id="auto" />每两秒刷新</label
+          >
+        </div>
+        <p id="resources"></p>
+        <div id="live"></div>
+        <details>
+          <summary>按代次查耗时和单次回执</summary>
+          <div class="row tools">
+            <label
+              >代次
+              <input
+                id="queryEpoch"
+                type="number"
+                min="1"
+                placeholder="当前" /></label
+            ><label>操作<select id="queryAction"></select></label
+            ><button id="latency">查耗时</button>
+          </div>
+          <output id="latencyData"></output>
+          <div class="row tools">
+            <label
+              >请求号
+              <input id="querySeq" type="number" min="1" value="1" /></label
+            ><button id="receiptLookup">查回执</button>
+          </div>
+          <output id="receiptData"></output>
+        </details>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>请求</th>
+                <th>操作</th>
+                <th>代次 · 档位</th>
+                <th>层 × 行 × 列</th>
+                <th>位置读</th>
+                <th>取回</th>
+                <th>用时</th>
+                <th>结果</th>
+              </tr>
+            </thead>
+            <tbody id="recent"></tbody>
+          </table>
+        </div>
+      </section>
+      <footer>层梭　·　每点 16 位无符号整数，低字节在前。坐标从零开始。</footer>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

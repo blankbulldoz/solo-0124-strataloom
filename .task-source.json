@@ -1,0 +1,4015 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "系统与存储",
+  "project_subdirection": "运行态黑盒剖析与原地热修",
+  "supported_task_types": [
+    "功能开发",
+    "代码重构",
+    "功能优化",
+    "质量保障",
+    "项目维护",
+    "技术讨论",
+    "问题排查与诊断",
+    "部署运维"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "source_anchors": [
+        "loom/geometry.py",
+        "loom/extraction.py",
+        "loom/runtime.py"
+      ],
+      "reason": "以离散空间坐标、真实读取和在途身份为新消费入口提供原始点值"
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "source_anchors": [
+        "loom/extraction.py",
+        "loom/revisions.py"
+      ],
+      "reason": "多轴字节、历史冲突和在途操作未核实违反现行契约的缺陷"
+    },
+    "代码重构": {
+      "status": "supported",
+      "source_anchors": [
+        "loom/layout.py",
+        "loom/service.py",
+        "loom/spans.py"
+      ],
+      "reason": "现有物理区间与结果排列共用窗口语义，可重新界定访问与交付职责"
+    },
+    "功能优化": {
+      "status": "supported",
+      "source_anchors": [
+        "loom/comparison.py",
+        "loom/revisions.py",
+        "loom/geometry.py"
+      ],
+      "reason": "真实选区、对照和切换都有既存调用方和兼容边界"
+    },
+    "依赖升级与迁移": {
+      "status": "unsupported",
+      "source_anchors": [
+        "loom/media.py",
+        "loom/extraction.py"
+      ],
+      "reason": "当前为Python 的 os.pread，尚未验证具有实际迁移需求的目标后端和兼容导入路径"
+    },
+    "质量保障": {
+      "status": "supported",
+      "source_anchors": [
+        "loom/layout.py",
+        "loom/activity.py",
+        "loom/response.py"
+      ],
+      "reason": "可独立按介质偏移和外部回执核验跨代切片"
+    },
+    "项目维护": {
+      "status": "supported",
+      "source_anchors": [
+        "loom/revisions.py",
+        "loom/inspection.py",
+        "loom/activity.py"
+      ],
+      "reason": "历史淘汰、实例改变和回执失效影响交接时可采信的结论"
+    },
+    "技术讨论": {
+      "status": "supported",
+      "source_anchors": [
+        "loom/spans.py",
+        "loom/process.py",
+        "loom/comparison.py"
+      ],
+      "reason": "三档读取放大与尾延迟对推荐有实际相反影响"
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "source_anchors": [
+        "loom/media.py",
+        "loom/process.py",
+        "loom/activity.py"
+      ],
+      "reason": "同点数异窗口产生不同调用次数和延迟，能区分转置、读取与排队影响"
+    },
+    "部署运维": {
+      "status": "supported",
+      "source_anchors": [
+        "loom/transport.py",
+        "loom/runtime.py",
+        "loom/revisions.py"
+      ],
+      "reason": "容器实例支持在线变更与有前提的恢复，可验证竞争发布"
+    },
+    "泛Agent需求": {
+      "status": "unsupported",
+      "source_anchors": [
+        "loom/presets.py",
+        "loom/summary.py"
+      ],
+      "reason": "目前交付对象是读取服务和它的运行回执，未发现独立的外部制品消费流程"
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {
+      "功能开发": 15,
+      "代码重构": 15,
+      "功能优化": 15,
+      "质量保障": 15,
+      "项目维护": 15,
+      "技术讨论": 15,
+      "问题排查与诊断": 15,
+      "部署运维": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "volume",
+      "label": "采样体",
+      "relations": [
+        "process"
+      ],
+      "invariants": [
+        "合成后固定"
+      ]
+    },
+    {
+      "id": "process",
+      "label": "进程",
+      "relations": [
+        "volume"
+      ],
+      "invariants": [
+        "实例身份唯一"
+      ]
+    },
+    {
+      "id": "window",
+      "label": "窗口",
+      "relations": [
+        "volume"
+      ],
+      "invariants": [
+        "所有末点在界内"
+      ]
+    },
+    {
+      "id": "span",
+      "label": "区间",
+      "relations": [
+        "window"
+      ],
+      "invariants": [
+        "范围左闭右开"
+      ]
+    },
+    {
+      "id": "slice",
+      "label": "切片",
+      "relations": [
+        "window"
+      ],
+      "invariants": [
+        "字节数为点数两倍"
+      ]
+    },
+    {
+      "id": "ticket",
+      "label": "请求",
+      "relations": [
+        "revision"
+      ],
+      "invariants": [
+        "接单代次固定"
+      ]
+    },
+    {
+      "id": "revision",
+      "label": "档位代",
+      "relations": [
+        "process"
+      ],
+      "invariants": [
+        "单调递增"
+      ]
+    },
+    {
+      "id": "plane",
+      "label": "首平面",
+      "relations": [
+        "slice"
+      ],
+      "invariants": [
+        "按输出轴抽样"
+      ]
+    },
+    {
+      "id": "point",
+      "label": "采样点",
+      "relations": [
+        "volume"
+      ],
+      "invariants": [
+        "原值为无符号字"
+      ]
+    },
+    {
+      "id": "sample",
+      "label": "耗时样本",
+      "relations": [
+        "ticket"
+      ],
+      "invariants": [
+        "按完成顺序保留"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "volume",
+      "states": [
+        "creating",
+        "ready",
+        "closed"
+      ],
+      "transitions": [
+        "creating->ready",
+        "ready->closed"
+      ],
+      "invariants": [
+        "合成后固定"
+      ]
+    },
+    {
+      "subject": "process",
+      "states": [
+        "starting",
+        "serving",
+        "closed"
+      ],
+      "transitions": [
+        "starting->serving",
+        "serving->closed"
+      ],
+      "invariants": [
+        "实例身份唯一"
+      ]
+    },
+    {
+      "subject": "window",
+      "states": [
+        "submitted",
+        "validated",
+        "consumed",
+        "rejected"
+      ],
+      "transitions": [
+        "submitted->validated",
+        "validated->consumed",
+        "submitted->rejected"
+      ],
+      "invariants": [
+        "所有末点在界内"
+      ]
+    },
+    {
+      "subject": "span",
+      "states": [
+        "planned",
+        "fetched",
+        "selected"
+      ],
+      "transitions": [
+        "planned->fetched",
+        "fetched->selected"
+      ],
+      "invariants": [
+        "范围左闭右开"
+      ]
+    },
+    {
+      "subject": "slice",
+      "states": [
+        "collected",
+        "ordered",
+        "delivered"
+      ],
+      "transitions": [
+        "collected->ordered",
+        "ordered->delivered"
+      ],
+      "invariants": [
+        "字节数为点数两倍"
+      ]
+    },
+    {
+      "subject": "ticket",
+      "states": [
+        "active",
+        "completed",
+        "evicted",
+        "failed"
+      ],
+      "transitions": [
+        "active->completed",
+        "completed->evicted",
+        "active->failed",
+        "failed->evicted"
+      ],
+      "invariants": [
+        "接单代次固定"
+      ]
+    },
+    {
+      "subject": "revision",
+      "states": [
+        "current",
+        "historical",
+        "evicted"
+      ],
+      "transitions": [
+        "current->historical",
+        "historical->evicted"
+      ],
+      "invariants": [
+        "单调递增"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "卷身份",
+      "occupied_by": [
+        "catalog"
+      ],
+      "available": true
+    },
+    {
+      "family": "跨度预算",
+      "occupied_by": [
+        "plan"
+      ],
+      "available": true
+    },
+    {
+      "family": "区间边界",
+      "occupied_by": [
+        "ranges"
+      ],
+      "available": true
+    },
+    {
+      "family": "输出平面",
+      "occupied_by": [
+        "preview"
+      ],
+      "available": true
+    },
+    {
+      "family": "轴序搬运",
+      "occupied_by": [
+        "raw"
+      ],
+      "available": true
+    },
+    {
+      "family": "文件读取",
+      "occupied_by": [
+        "raw"
+      ],
+      "available": true
+    },
+    {
+      "family": "位置映射",
+      "occupied_by": [
+        "locate"
+      ],
+      "available": true
+    },
+    {
+      "family": "总体统计",
+      "occupied_by": [
+        "distribution"
+      ],
+      "available": true
+    },
+    {
+      "family": "对照读取",
+      "occupied_by": [
+        "compare"
+      ],
+      "available": true
+    },
+    {
+      "family": "代次发布",
+      "occupied_by": [
+        "switch"
+      ],
+      "available": true
+    },
+    {
+      "family": "设置恢复",
+      "occupied_by": [
+        "restore"
+      ],
+      "available": true
+    },
+    {
+      "family": "现场观测",
+      "occupied_by": [
+        "state"
+      ],
+      "available": true
+    },
+    {
+      "family": "接单归属",
+      "occupied_by": [
+        "receipt"
+      ],
+      "available": true
+    },
+    {
+      "family": "记录留存",
+      "occupied_by": [
+        "receipt"
+      ],
+      "available": true
+    },
+    {
+      "family": "耗时分组",
+      "occupied_by": [
+        "latency"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "catalog-1",
+      "anchor": "loom/media.py __init__",
+      "entry": "/loom/catalog",
+      "distinct_outcome": "复卷的区域变化",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "plan-2",
+      "anchor": "loom/spans.py estimate",
+      "entry": "/loom/plan",
+      "distinct_outcome": "同点数异跨度的成本",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "ranges-3",
+      "anchor": "loom/inspection.py extents",
+      "entry": "/loom/ranges",
+      "distinct_outcome": "首尾间隙与额外读取",
+      "mechanism": "resource_lifecycle"
+    },
+    {
+      "id": "preview-4",
+      "anchor": "loom/summary.py preview",
+      "entry": "/loom/preview",
+      "distinct_outcome": "首平面与全体抽样关系",
+      "mechanism": "ranking_reorder"
+    },
+    {
+      "id": "raw-5",
+      "anchor": "loom/layout.py permute",
+      "entry": "/loom/raw",
+      "distinct_outcome": "输出顺序与物理读取分离",
+      "mechanism": "export_freeze"
+    },
+    {
+      "id": "raw-6",
+      "anchor": "loom/media.py take",
+      "entry": "/loom/raw",
+      "distinct_outcome": "跨行工作量分摊",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "locate-7",
+      "anchor": "loom/geometry.py coordinate",
+      "entry": "/loom/locate",
+      "distinct_outcome": "内轴进位后回查",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "distribution-8",
+      "anchor": "loom/summary.py distribution",
+      "entry": "/loom/distribution",
+      "distinct_outcome": "回绕区域的极值变化",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "compare-9",
+      "anchor": "loom/comparison.py compare",
+      "entry": "/loom/compare",
+      "distinct_outcome": "试读开销与常规流量交错",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "switch-10",
+      "anchor": "loom/runtime.py change",
+      "entry": "/loom/switch",
+      "distinct_outcome": "并发发布的先后资格",
+      "mechanism": "concurrency"
+    },
+    {
+      "id": "restore-11",
+      "anchor": "loom/revisions.py change",
+      "entry": "/loom/restore",
+      "distinct_outcome": "恢复资格随保留区变化",
+      "mechanism": "recovery_rollback"
+    },
+    {
+      "id": "state-12",
+      "anchor": "loom/process.py resources",
+      "entry": "/loom/state",
+      "distinct_outcome": "进程计数与请求窗口的口径",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "receipt-13",
+      "anchor": "loom/activity.py begin",
+      "entry": "/loom/receipt",
+      "distinct_outcome": "跨代在途的责任边界",
+      "mechanism": "state_machine"
+    },
+    {
+      "id": "receipt-14",
+      "anchor": "loom/inspection.py receipt",
+      "entry": "/loom/receipt",
+      "distinct_outcome": "过期时可采信的证据",
+      "mechanism": "error_propagation"
+    },
+    {
+      "id": "latency-15",
+      "anchor": "loom/activity.py percentiles",
+      "entry": "/loom/latency",
+      "distinct_outcome": "样本淘汰的判定范围",
+      "mechanism": "time_semantics"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "catalog",
+      "description": "同尺寸两卷不能依尺寸认定相同",
+      "observable_failure": "复卷误作初卷"
+    },
+    {
+      "workflow_id": "plan",
+      "description": "末点在边界时须含最后一个字",
+      "observable_failure": "少算针点末列"
+    },
+    {
+      "workflow_id": "ranges",
+      "description": "文件偏移与输出序号含义不同",
+      "observable_failure": "分页遗漏跨行间隙"
+    },
+    {
+      "workflow_id": "preview",
+      "description": "抽样显示不能改变完整摘要",
+      "observable_failure": "把图中点数当成全窗"
+    },
+    {
+      "workflow_id": "raw",
+      "description": "输出轴序独立于文件顺序",
+      "observable_failure": "转置后值对应错位"
+    },
+    {
+      "workflow_id": "locate",
+      "description": "内轴进位须按输出形状处理",
+      "observable_failure": "换行后取到隔列"
+    },
+    {
+      "workflow_id": "distribution",
+      "description": "桶上界和无符号最大值",
+      "observable_failure": "最高桶漏值"
+    },
+    {
+      "workflow_id": "compare",
+      "description": "试读期间当前代可能变化",
+      "observable_failure": "比较对象误标"
+    },
+    {
+      "workflow_id": "switch",
+      "description": "同时提交同一代只能一次成功",
+      "observable_failure": "后来的覆盖已接受设置"
+    },
+    {
+      "workflow_id": "restore",
+      "description": "旧设置复用不能复用原代号",
+      "observable_failure": "历史读数混入新代"
+    },
+    {
+      "workflow_id": "state",
+      "description": "累计与保留区覆盖不同",
+      "observable_failure": "淘汰后误读总数"
+    },
+    {
+      "workflow_id": "receipt",
+      "description": "进程间序号可重复",
+      "observable_failure": "引用另一实例的读数"
+    },
+    {
+      "workflow_id": "latency",
+      "description": "零样本区别于零耗时",
+      "observable_failure": "空窗口判成已恢复"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "loom-0-catalog-1",
+      "task_type": "功能开发",
+      "capability_family": "卷身份",
+      "subject": "volume",
+      "state": "合成完成",
+      "invariant": "摘要取自卷的完整字节",
+      "observable": "两份卷标",
+      "focus": "可消费的复卷的区域变化",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "catalog"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/samples.py"
+        ],
+        "functions": [
+          "__init__",
+          "layers"
+        ]
+      },
+      "extension_seam_id": "catalog-1"
+    },
+    {
+      "id": "loom-1-catalog-1",
+      "task_type": "代码重构",
+      "capability_family": "卷身份",
+      "subject": "volume",
+      "state": "合成完成",
+      "invariant": "摘要取自卷的完整字节",
+      "observable": "两份卷标",
+      "focus": "media 与 samples 的职责契约",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "catalog"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/samples.py"
+        ],
+        "functions": [
+          "__init__",
+          "layers"
+        ]
+      }
+    },
+    {
+      "id": "loom-2-catalog-1",
+      "task_type": "功能优化",
+      "capability_family": "卷身份",
+      "subject": "volume",
+      "state": "合成完成",
+      "invariant": "摘要取自卷的完整字节",
+      "observable": "两份卷标",
+      "focus": "现有两份卷标",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "catalog"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/samples.py"
+        ],
+        "functions": [
+          "__init__",
+          "layers"
+        ]
+      }
+    },
+    {
+      "id": "loom-3-catalog-1",
+      "task_type": "质量保障",
+      "capability_family": "卷身份",
+      "subject": "volume",
+      "state": "合成完成",
+      "invariant": "摘要取自卷的完整字节",
+      "observable": "两份卷标",
+      "focus": "独立核验摘要取自卷的完整字节",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "catalog"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/samples.py"
+        ],
+        "functions": [
+          "__init__",
+          "layers"
+        ]
+      }
+    },
+    {
+      "id": "loom-4-catalog-1",
+      "task_type": "项目维护",
+      "capability_family": "卷身份",
+      "subject": "volume",
+      "state": "合成完成",
+      "invariant": "摘要取自卷的完整字节",
+      "observable": "两份卷标",
+      "focus": "交接依据为两份卷标",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "catalog"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/samples.py"
+        ],
+        "functions": [
+          "__init__",
+          "layers"
+        ]
+      }
+    },
+    {
+      "id": "loom-5-catalog-1",
+      "task_type": "技术讨论",
+      "capability_family": "卷身份",
+      "subject": "volume",
+      "state": "合成完成",
+      "invariant": "摘要取自卷的完整字节",
+      "observable": "两份卷标",
+      "focus": "比较复卷的区域变化",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "catalog"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/samples.py"
+        ],
+        "functions": [
+          "__init__",
+          "layers"
+        ]
+      }
+    },
+    {
+      "id": "loom-6-catalog-1",
+      "task_type": "问题排查与诊断",
+      "capability_family": "卷身份",
+      "subject": "volume",
+      "state": "合成完成",
+      "invariant": "摘要取自卷的完整字节",
+      "observable": "两份卷标",
+      "focus": "异常对照为复卷的区域变化",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "catalog"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/samples.py"
+        ],
+        "functions": [
+          "__init__",
+          "layers"
+        ]
+      }
+    },
+    {
+      "id": "loom-7-catalog-1",
+      "task_type": "部署运维",
+      "capability_family": "卷身份",
+      "subject": "volume",
+      "state": "合成完成",
+      "invariant": "摘要取自卷的完整字节",
+      "observable": "两份卷标",
+      "focus": "运行期间检查两份卷标",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "catalog"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/samples.py"
+        ],
+        "functions": [
+          "__init__",
+          "layers"
+        ]
+      }
+    },
+    {
+      "id": "loom-0-plan-2",
+      "task_type": "功能开发",
+      "capability_family": "跨度预算",
+      "subject": "window",
+      "state": "正步距选点",
+      "invariant": "首末选点必须均被覆盖",
+      "observable": "三档读量与峰值跨度",
+      "focus": "可消费的同点数异跨度的成本",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "plan"
+      ],
+      "source_anchors": [
+        "loom/spans.py",
+        "loom/geometry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/spans.py",
+          "loom/geometry.py"
+        ],
+        "functions": [
+          "estimate",
+          "last"
+        ]
+      },
+      "extension_seam_id": "plan-2"
+    },
+    {
+      "id": "loom-1-plan-2",
+      "task_type": "代码重构",
+      "capability_family": "跨度预算",
+      "subject": "window",
+      "state": "正步距选点",
+      "invariant": "首末选点必须均被覆盖",
+      "observable": "三档读量与峰值跨度",
+      "focus": "spans 与 geometry 的职责契约",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "plan"
+      ],
+      "source_anchors": [
+        "loom/spans.py",
+        "loom/geometry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/spans.py",
+          "loom/geometry.py"
+        ],
+        "functions": [
+          "estimate",
+          "last"
+        ]
+      }
+    },
+    {
+      "id": "loom-2-plan-2",
+      "task_type": "功能优化",
+      "capability_family": "跨度预算",
+      "subject": "window",
+      "state": "正步距选点",
+      "invariant": "首末选点必须均被覆盖",
+      "observable": "三档读量与峰值跨度",
+      "focus": "现有三档读量与峰值跨度",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "plan"
+      ],
+      "source_anchors": [
+        "loom/spans.py",
+        "loom/geometry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/spans.py",
+          "loom/geometry.py"
+        ],
+        "functions": [
+          "estimate",
+          "last"
+        ]
+      }
+    },
+    {
+      "id": "loom-3-plan-2",
+      "task_type": "质量保障",
+      "capability_family": "跨度预算",
+      "subject": "window",
+      "state": "正步距选点",
+      "invariant": "首末选点必须均被覆盖",
+      "observable": "三档读量与峰值跨度",
+      "focus": "独立核验首末选点必须均被覆盖",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "plan"
+      ],
+      "source_anchors": [
+        "loom/spans.py",
+        "loom/geometry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/spans.py",
+          "loom/geometry.py"
+        ],
+        "functions": [
+          "estimate",
+          "last"
+        ]
+      }
+    },
+    {
+      "id": "loom-4-plan-2",
+      "task_type": "项目维护",
+      "capability_family": "跨度预算",
+      "subject": "window",
+      "state": "正步距选点",
+      "invariant": "首末选点必须均被覆盖",
+      "observable": "三档读量与峰值跨度",
+      "focus": "交接依据为三档读量与峰值跨度",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "plan"
+      ],
+      "source_anchors": [
+        "loom/spans.py",
+        "loom/geometry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/spans.py",
+          "loom/geometry.py"
+        ],
+        "functions": [
+          "estimate",
+          "last"
+        ]
+      }
+    },
+    {
+      "id": "loom-5-plan-2",
+      "task_type": "技术讨论",
+      "capability_family": "跨度预算",
+      "subject": "window",
+      "state": "正步距选点",
+      "invariant": "首末选点必须均被覆盖",
+      "observable": "三档读量与峰值跨度",
+      "focus": "比较同点数异跨度的成本",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "plan"
+      ],
+      "source_anchors": [
+        "loom/spans.py",
+        "loom/geometry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/spans.py",
+          "loom/geometry.py"
+        ],
+        "functions": [
+          "estimate",
+          "last"
+        ]
+      }
+    },
+    {
+      "id": "loom-6-plan-2",
+      "task_type": "问题排查与诊断",
+      "capability_family": "跨度预算",
+      "subject": "window",
+      "state": "正步距选点",
+      "invariant": "首末选点必须均被覆盖",
+      "observable": "三档读量与峰值跨度",
+      "focus": "异常对照为同点数异跨度的成本",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "plan"
+      ],
+      "source_anchors": [
+        "loom/spans.py",
+        "loom/geometry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/spans.py",
+          "loom/geometry.py"
+        ],
+        "functions": [
+          "estimate",
+          "last"
+        ]
+      }
+    },
+    {
+      "id": "loom-7-plan-2",
+      "task_type": "部署运维",
+      "capability_family": "跨度预算",
+      "subject": "window",
+      "state": "正步距选点",
+      "invariant": "首末选点必须均被覆盖",
+      "observable": "三档读量与峰值跨度",
+      "focus": "运行期间检查三档读量与峰值跨度",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "plan"
+      ],
+      "source_anchors": [
+        "loom/spans.py",
+        "loom/geometry.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/spans.py",
+          "loom/geometry.py"
+        ],
+        "functions": [
+          "estimate",
+          "last"
+        ]
+      }
+    },
+    {
+      "id": "loom-0-ranges-3",
+      "task_type": "功能开发",
+      "capability_family": "区间边界",
+      "subject": "span",
+      "state": "按偏移分页",
+      "invariant": "每页末区间之后才开始下页",
+      "observable": "区间尾与下一页号",
+      "focus": "可消费的首尾间隙与额外读取",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "ranges"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "extents",
+          "grouped"
+        ]
+      },
+      "extension_seam_id": "ranges-3"
+    },
+    {
+      "id": "loom-1-ranges-3",
+      "task_type": "代码重构",
+      "capability_family": "区间边界",
+      "subject": "span",
+      "state": "按偏移分页",
+      "invariant": "每页末区间之后才开始下页",
+      "observable": "区间尾与下一页号",
+      "focus": "inspection 与 spans 的职责契约",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "ranges"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "extents",
+          "grouped"
+        ]
+      }
+    },
+    {
+      "id": "loom-2-ranges-3",
+      "task_type": "功能优化",
+      "capability_family": "区间边界",
+      "subject": "span",
+      "state": "按偏移分页",
+      "invariant": "每页末区间之后才开始下页",
+      "observable": "区间尾与下一页号",
+      "focus": "现有区间尾与下一页号",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "ranges"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "extents",
+          "grouped"
+        ]
+      }
+    },
+    {
+      "id": "loom-3-ranges-3",
+      "task_type": "质量保障",
+      "capability_family": "区间边界",
+      "subject": "span",
+      "state": "按偏移分页",
+      "invariant": "每页末区间之后才开始下页",
+      "observable": "区间尾与下一页号",
+      "focus": "独立核验每页末区间之后才开始下页",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "ranges"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "extents",
+          "grouped"
+        ]
+      }
+    },
+    {
+      "id": "loom-4-ranges-3",
+      "task_type": "项目维护",
+      "capability_family": "区间边界",
+      "subject": "span",
+      "state": "按偏移分页",
+      "invariant": "每页末区间之后才开始下页",
+      "observable": "区间尾与下一页号",
+      "focus": "交接依据为区间尾与下一页号",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "ranges"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "extents",
+          "grouped"
+        ]
+      }
+    },
+    {
+      "id": "loom-5-ranges-3",
+      "task_type": "技术讨论",
+      "capability_family": "区间边界",
+      "subject": "span",
+      "state": "按偏移分页",
+      "invariant": "每页末区间之后才开始下页",
+      "observable": "区间尾与下一页号",
+      "focus": "比较首尾间隙与额外读取",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "ranges"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "extents",
+          "grouped"
+        ]
+      }
+    },
+    {
+      "id": "loom-6-ranges-3",
+      "task_type": "问题排查与诊断",
+      "capability_family": "区间边界",
+      "subject": "span",
+      "state": "按偏移分页",
+      "invariant": "每页末区间之后才开始下页",
+      "observable": "区间尾与下一页号",
+      "focus": "异常对照为首尾间隙与额外读取",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "ranges"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "extents",
+          "grouped"
+        ]
+      }
+    },
+    {
+      "id": "loom-7-ranges-3",
+      "task_type": "部署运维",
+      "capability_family": "区间边界",
+      "subject": "span",
+      "state": "按偏移分页",
+      "invariant": "每页末区间之后才开始下页",
+      "observable": "区间尾与下一页号",
+      "focus": "运行期间检查区间尾与下一页号",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "ranges"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "extents",
+          "grouped"
+        ]
+      }
+    },
+    {
+      "id": "loom-0-preview-4",
+      "task_type": "功能开发",
+      "capability_family": "输出平面",
+      "subject": "plane",
+      "state": "首平面抽样",
+      "invariant": "展示的点来自完整重排结果",
+      "observable": "图样间隔与头尾值",
+      "focus": "可消费的首平面与全体抽样关系",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "preview"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/layout.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/layout.py"
+        ],
+        "functions": [
+          "preview",
+          "permute"
+        ]
+      },
+      "extension_seam_id": "preview-4"
+    },
+    {
+      "id": "loom-1-preview-4",
+      "task_type": "代码重构",
+      "capability_family": "输出平面",
+      "subject": "plane",
+      "state": "首平面抽样",
+      "invariant": "展示的点来自完整重排结果",
+      "observable": "图样间隔与头尾值",
+      "focus": "summary 与 layout 的职责契约",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "preview"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/layout.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/layout.py"
+        ],
+        "functions": [
+          "preview",
+          "permute"
+        ]
+      }
+    },
+    {
+      "id": "loom-2-preview-4",
+      "task_type": "功能优化",
+      "capability_family": "输出平面",
+      "subject": "plane",
+      "state": "首平面抽样",
+      "invariant": "展示的点来自完整重排结果",
+      "observable": "图样间隔与头尾值",
+      "focus": "现有图样间隔与头尾值",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "preview"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/layout.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/layout.py"
+        ],
+        "functions": [
+          "preview",
+          "permute"
+        ]
+      }
+    },
+    {
+      "id": "loom-3-preview-4",
+      "task_type": "质量保障",
+      "capability_family": "输出平面",
+      "subject": "plane",
+      "state": "首平面抽样",
+      "invariant": "展示的点来自完整重排结果",
+      "observable": "图样间隔与头尾值",
+      "focus": "独立核验展示的点来自完整重排结果",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "preview"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/layout.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/layout.py"
+        ],
+        "functions": [
+          "preview",
+          "permute"
+        ]
+      }
+    },
+    {
+      "id": "loom-4-preview-4",
+      "task_type": "项目维护",
+      "capability_family": "输出平面",
+      "subject": "plane",
+      "state": "首平面抽样",
+      "invariant": "展示的点来自完整重排结果",
+      "observable": "图样间隔与头尾值",
+      "focus": "交接依据为图样间隔与头尾值",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "preview"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/layout.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/layout.py"
+        ],
+        "functions": [
+          "preview",
+          "permute"
+        ]
+      }
+    },
+    {
+      "id": "loom-5-preview-4",
+      "task_type": "技术讨论",
+      "capability_family": "输出平面",
+      "subject": "plane",
+      "state": "首平面抽样",
+      "invariant": "展示的点来自完整重排结果",
+      "observable": "图样间隔与头尾值",
+      "focus": "比较首平面与全体抽样关系",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "preview"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/layout.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/layout.py"
+        ],
+        "functions": [
+          "preview",
+          "permute"
+        ]
+      }
+    },
+    {
+      "id": "loom-6-preview-4",
+      "task_type": "问题排查与诊断",
+      "capability_family": "输出平面",
+      "subject": "plane",
+      "state": "首平面抽样",
+      "invariant": "展示的点来自完整重排结果",
+      "observable": "图样间隔与头尾值",
+      "focus": "异常对照为首平面与全体抽样关系",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "preview"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/layout.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/layout.py"
+        ],
+        "functions": [
+          "preview",
+          "permute"
+        ]
+      }
+    },
+    {
+      "id": "loom-7-preview-4",
+      "task_type": "部署运维",
+      "capability_family": "输出平面",
+      "subject": "plane",
+      "state": "首平面抽样",
+      "invariant": "展示的点来自完整重排结果",
+      "observable": "图样间隔与头尾值",
+      "focus": "运行期间检查图样间隔与头尾值",
+      "primary_mechanism": "ranking_reorder",
+      "workflow_ids": [
+        "preview"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/layout.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/layout.py"
+        ],
+        "functions": [
+          "preview",
+          "permute"
+        ]
+      }
+    },
+    {
+      "id": "loom-0-raw-5",
+      "task_type": "功能开发",
+      "capability_family": "轴序搬运",
+      "subject": "slice",
+      "state": "内轴变化",
+      "invariant": "重排不改字内顺序",
+      "observable": "下载字节与摘要",
+      "focus": "可消费的输出顺序与物理读取分离",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/layout.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/layout.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "permute",
+          "read_window"
+        ]
+      },
+      "extension_seam_id": "raw-5"
+    },
+    {
+      "id": "loom-1-raw-5",
+      "task_type": "代码重构",
+      "capability_family": "轴序搬运",
+      "subject": "slice",
+      "state": "内轴变化",
+      "invariant": "重排不改字内顺序",
+      "observable": "下载字节与摘要",
+      "focus": "layout 与 extraction 的职责契约",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/layout.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/layout.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "permute",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-2-raw-5",
+      "task_type": "功能优化",
+      "capability_family": "轴序搬运",
+      "subject": "slice",
+      "state": "内轴变化",
+      "invariant": "重排不改字内顺序",
+      "observable": "下载字节与摘要",
+      "focus": "现有下载字节与摘要",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/layout.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/layout.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "permute",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-3-raw-5",
+      "task_type": "质量保障",
+      "capability_family": "轴序搬运",
+      "subject": "slice",
+      "state": "内轴变化",
+      "invariant": "重排不改字内顺序",
+      "observable": "下载字节与摘要",
+      "focus": "独立核验重排不改字内顺序",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/layout.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/layout.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "permute",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-4-raw-5",
+      "task_type": "项目维护",
+      "capability_family": "轴序搬运",
+      "subject": "slice",
+      "state": "内轴变化",
+      "invariant": "重排不改字内顺序",
+      "observable": "下载字节与摘要",
+      "focus": "交接依据为下载字节与摘要",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/layout.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/layout.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "permute",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-5-raw-5",
+      "task_type": "技术讨论",
+      "capability_family": "轴序搬运",
+      "subject": "slice",
+      "state": "内轴变化",
+      "invariant": "重排不改字内顺序",
+      "observable": "下载字节与摘要",
+      "focus": "比较输出顺序与物理读取分离",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/layout.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/layout.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "permute",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-6-raw-5",
+      "task_type": "问题排查与诊断",
+      "capability_family": "轴序搬运",
+      "subject": "slice",
+      "state": "内轴变化",
+      "invariant": "重排不改字内顺序",
+      "observable": "下载字节与摘要",
+      "focus": "异常对照为输出顺序与物理读取分离",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/layout.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/layout.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "permute",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-7-raw-5",
+      "task_type": "部署运维",
+      "capability_family": "轴序搬运",
+      "subject": "slice",
+      "state": "内轴变化",
+      "invariant": "重排不改字内顺序",
+      "observable": "下载字节与摘要",
+      "focus": "运行期间检查下载字节与摘要",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/layout.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/layout.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "permute",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-0-raw-6",
+      "task_type": "功能开发",
+      "capability_family": "文件读取",
+      "subject": "span",
+      "state": "不连续行合并",
+      "invariant": "取回数包含跳过的空隙",
+      "observable": "位置读调用和字节头",
+      "focus": "可消费的跨行工作量分摊",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "take",
+          "spans"
+        ]
+      },
+      "extension_seam_id": "raw-6"
+    },
+    {
+      "id": "loom-1-raw-6",
+      "task_type": "代码重构",
+      "capability_family": "文件读取",
+      "subject": "span",
+      "state": "不连续行合并",
+      "invariant": "取回数包含跳过的空隙",
+      "observable": "位置读调用和字节头",
+      "focus": "media 与 spans 的职责契约",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "take",
+          "spans"
+        ]
+      }
+    },
+    {
+      "id": "loom-2-raw-6",
+      "task_type": "功能优化",
+      "capability_family": "文件读取",
+      "subject": "span",
+      "state": "不连续行合并",
+      "invariant": "取回数包含跳过的空隙",
+      "observable": "位置读调用和字节头",
+      "focus": "现有位置读调用和字节头",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "take",
+          "spans"
+        ]
+      }
+    },
+    {
+      "id": "loom-3-raw-6",
+      "task_type": "质量保障",
+      "capability_family": "文件读取",
+      "subject": "span",
+      "state": "不连续行合并",
+      "invariant": "取回数包含跳过的空隙",
+      "observable": "位置读调用和字节头",
+      "focus": "独立核验取回数包含跳过的空隙",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "take",
+          "spans"
+        ]
+      }
+    },
+    {
+      "id": "loom-4-raw-6",
+      "task_type": "项目维护",
+      "capability_family": "文件读取",
+      "subject": "span",
+      "state": "不连续行合并",
+      "invariant": "取回数包含跳过的空隙",
+      "observable": "位置读调用和字节头",
+      "focus": "交接依据为位置读调用和字节头",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "take",
+          "spans"
+        ]
+      }
+    },
+    {
+      "id": "loom-5-raw-6",
+      "task_type": "技术讨论",
+      "capability_family": "文件读取",
+      "subject": "span",
+      "state": "不连续行合并",
+      "invariant": "取回数包含跳过的空隙",
+      "observable": "位置读调用和字节头",
+      "focus": "比较跨行工作量分摊",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "take",
+          "spans"
+        ]
+      }
+    },
+    {
+      "id": "loom-6-raw-6",
+      "task_type": "问题排查与诊断",
+      "capability_family": "文件读取",
+      "subject": "span",
+      "state": "不连续行合并",
+      "invariant": "取回数包含跳过的空隙",
+      "observable": "位置读调用和字节头",
+      "focus": "异常对照为跨行工作量分摊",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "take",
+          "spans"
+        ]
+      }
+    },
+    {
+      "id": "loom-7-raw-6",
+      "task_type": "部署运维",
+      "capability_family": "文件读取",
+      "subject": "span",
+      "state": "不连续行合并",
+      "invariant": "取回数包含跳过的空隙",
+      "observable": "位置读调用和字节头",
+      "focus": "运行期间检查位置读调用和字节头",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "raw"
+      ],
+      "source_anchors": [
+        "loom/media.py",
+        "loom/spans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/media.py",
+          "loom/spans.py"
+        ],
+        "functions": [
+          "take",
+          "spans"
+        ]
+      }
+    },
+    {
+      "id": "loom-0-locate-7",
+      "task_type": "功能开发",
+      "capability_family": "位置映射",
+      "subject": "point",
+      "state": "跨内轴边界",
+      "invariant": "合法序号指回唯一原点",
+      "observable": "偏移与点值",
+      "focus": "可消费的内轴进位后回查",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "locate"
+      ],
+      "source_anchors": [
+        "loom/geometry.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/geometry.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "coordinate",
+          "locate"
+        ]
+      },
+      "extension_seam_id": "locate-7"
+    },
+    {
+      "id": "loom-1-locate-7",
+      "task_type": "代码重构",
+      "capability_family": "位置映射",
+      "subject": "point",
+      "state": "跨内轴边界",
+      "invariant": "合法序号指回唯一原点",
+      "observable": "偏移与点值",
+      "focus": "geometry 与 extraction 的职责契约",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "locate"
+      ],
+      "source_anchors": [
+        "loom/geometry.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/geometry.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "coordinate",
+          "locate"
+        ]
+      }
+    },
+    {
+      "id": "loom-2-locate-7",
+      "task_type": "功能优化",
+      "capability_family": "位置映射",
+      "subject": "point",
+      "state": "跨内轴边界",
+      "invariant": "合法序号指回唯一原点",
+      "observable": "偏移与点值",
+      "focus": "现有偏移与点值",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "locate"
+      ],
+      "source_anchors": [
+        "loom/geometry.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/geometry.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "coordinate",
+          "locate"
+        ]
+      }
+    },
+    {
+      "id": "loom-3-locate-7",
+      "task_type": "质量保障",
+      "capability_family": "位置映射",
+      "subject": "point",
+      "state": "跨内轴边界",
+      "invariant": "合法序号指回唯一原点",
+      "observable": "偏移与点值",
+      "focus": "独立核验合法序号指回唯一原点",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "locate"
+      ],
+      "source_anchors": [
+        "loom/geometry.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/geometry.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "coordinate",
+          "locate"
+        ]
+      }
+    },
+    {
+      "id": "loom-4-locate-7",
+      "task_type": "项目维护",
+      "capability_family": "位置映射",
+      "subject": "point",
+      "state": "跨内轴边界",
+      "invariant": "合法序号指回唯一原点",
+      "observable": "偏移与点值",
+      "focus": "交接依据为偏移与点值",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "locate"
+      ],
+      "source_anchors": [
+        "loom/geometry.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/geometry.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "coordinate",
+          "locate"
+        ]
+      }
+    },
+    {
+      "id": "loom-5-locate-7",
+      "task_type": "技术讨论",
+      "capability_family": "位置映射",
+      "subject": "point",
+      "state": "跨内轴边界",
+      "invariant": "合法序号指回唯一原点",
+      "observable": "偏移与点值",
+      "focus": "比较内轴进位后回查",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "locate"
+      ],
+      "source_anchors": [
+        "loom/geometry.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/geometry.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "coordinate",
+          "locate"
+        ]
+      }
+    },
+    {
+      "id": "loom-6-locate-7",
+      "task_type": "问题排查与诊断",
+      "capability_family": "位置映射",
+      "subject": "point",
+      "state": "跨内轴边界",
+      "invariant": "合法序号指回唯一原点",
+      "observable": "偏移与点值",
+      "focus": "异常对照为内轴进位后回查",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "locate"
+      ],
+      "source_anchors": [
+        "loom/geometry.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/geometry.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "coordinate",
+          "locate"
+        ]
+      }
+    },
+    {
+      "id": "loom-7-locate-7",
+      "task_type": "部署运维",
+      "capability_family": "位置映射",
+      "subject": "point",
+      "state": "跨内轴边界",
+      "invariant": "合法序号指回唯一原点",
+      "observable": "偏移与点值",
+      "focus": "运行期间检查偏移与点值",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "locate"
+      ],
+      "source_anchors": [
+        "loom/geometry.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/geometry.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "coordinate",
+          "locate"
+        ]
+      }
+    },
+    {
+      "id": "loom-0-distribution-8",
+      "task_type": "功能开发",
+      "capability_family": "总体统计",
+      "subject": "slice",
+      "state": "完整取回后",
+      "invariant": "所有点仅落入一个桶",
+      "observable": "极值和十六桶频数",
+      "focus": "可消费的回绕区域的极值变化",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "distribution"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "distribution",
+          "read_window"
+        ]
+      },
+      "extension_seam_id": "distribution-8"
+    },
+    {
+      "id": "loom-1-distribution-8",
+      "task_type": "代码重构",
+      "capability_family": "总体统计",
+      "subject": "slice",
+      "state": "完整取回后",
+      "invariant": "所有点仅落入一个桶",
+      "observable": "极值和十六桶频数",
+      "focus": "summary 与 extraction 的职责契约",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "distribution"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "distribution",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-2-distribution-8",
+      "task_type": "功能优化",
+      "capability_family": "总体统计",
+      "subject": "slice",
+      "state": "完整取回后",
+      "invariant": "所有点仅落入一个桶",
+      "observable": "极值和十六桶频数",
+      "focus": "现有极值和十六桶频数",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "distribution"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "distribution",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-3-distribution-8",
+      "task_type": "质量保障",
+      "capability_family": "总体统计",
+      "subject": "slice",
+      "state": "完整取回后",
+      "invariant": "所有点仅落入一个桶",
+      "observable": "极值和十六桶频数",
+      "focus": "独立核验所有点仅落入一个桶",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "distribution"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "distribution",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-4-distribution-8",
+      "task_type": "项目维护",
+      "capability_family": "总体统计",
+      "subject": "slice",
+      "state": "完整取回后",
+      "invariant": "所有点仅落入一个桶",
+      "observable": "极值和十六桶频数",
+      "focus": "交接依据为极值和十六桶频数",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "distribution"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "distribution",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-5-distribution-8",
+      "task_type": "技术讨论",
+      "capability_family": "总体统计",
+      "subject": "slice",
+      "state": "完整取回后",
+      "invariant": "所有点仅落入一个桶",
+      "observable": "极值和十六桶频数",
+      "focus": "比较回绕区域的极值变化",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "distribution"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "distribution",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-6-distribution-8",
+      "task_type": "问题排查与诊断",
+      "capability_family": "总体统计",
+      "subject": "slice",
+      "state": "完整取回后",
+      "invariant": "所有点仅落入一个桶",
+      "observable": "极值和十六桶频数",
+      "focus": "异常对照为回绕区域的极值变化",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "distribution"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "distribution",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-7-distribution-8",
+      "task_type": "部署运维",
+      "capability_family": "总体统计",
+      "subject": "slice",
+      "state": "完整取回后",
+      "invariant": "所有点仅落入一个桶",
+      "observable": "极值和十六桶频数",
+      "focus": "运行期间检查极值和十六桶频数",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "distribution"
+      ],
+      "source_anchors": [
+        "loom/summary.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/summary.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "distribution",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-0-compare-9",
+      "task_type": "功能开发",
+      "capability_family": "对照读取",
+      "subject": "window",
+      "state": "同窗异档",
+      "invariant": "对照使用同一卷与窗口",
+      "observable": "精确相等性和各档耗时",
+      "focus": "可消费的试读开销与常规流量交错",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "loom/comparison.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/comparison.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "compare",
+          "read_window"
+        ]
+      },
+      "extension_seam_id": "compare-9"
+    },
+    {
+      "id": "loom-1-compare-9",
+      "task_type": "代码重构",
+      "capability_family": "对照读取",
+      "subject": "window",
+      "state": "同窗异档",
+      "invariant": "对照使用同一卷与窗口",
+      "observable": "精确相等性和各档耗时",
+      "focus": "comparison 与 extraction 的职责契约",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "loom/comparison.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/comparison.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "compare",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-2-compare-9",
+      "task_type": "功能优化",
+      "capability_family": "对照读取",
+      "subject": "window",
+      "state": "同窗异档",
+      "invariant": "对照使用同一卷与窗口",
+      "observable": "精确相等性和各档耗时",
+      "focus": "现有精确相等性和各档耗时",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "loom/comparison.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/comparison.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "compare",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-3-compare-9",
+      "task_type": "质量保障",
+      "capability_family": "对照读取",
+      "subject": "window",
+      "state": "同窗异档",
+      "invariant": "对照使用同一卷与窗口",
+      "observable": "精确相等性和各档耗时",
+      "focus": "独立核验对照使用同一卷与窗口",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "loom/comparison.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/comparison.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "compare",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-4-compare-9",
+      "task_type": "项目维护",
+      "capability_family": "对照读取",
+      "subject": "window",
+      "state": "同窗异档",
+      "invariant": "对照使用同一卷与窗口",
+      "observable": "精确相等性和各档耗时",
+      "focus": "交接依据为精确相等性和各档耗时",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "loom/comparison.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/comparison.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "compare",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-5-compare-9",
+      "task_type": "技术讨论",
+      "capability_family": "对照读取",
+      "subject": "window",
+      "state": "同窗异档",
+      "invariant": "对照使用同一卷与窗口",
+      "observable": "精确相等性和各档耗时",
+      "focus": "比较试读开销与常规流量交错",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "loom/comparison.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/comparison.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "compare",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-6-compare-9",
+      "task_type": "问题排查与诊断",
+      "capability_family": "对照读取",
+      "subject": "window",
+      "state": "同窗异档",
+      "invariant": "对照使用同一卷与窗口",
+      "observable": "精确相等性和各档耗时",
+      "focus": "异常对照为试读开销与常规流量交错",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "loom/comparison.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/comparison.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "compare",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-7-compare-9",
+      "task_type": "部署运维",
+      "capability_family": "对照读取",
+      "subject": "window",
+      "state": "同窗异档",
+      "invariant": "对照使用同一卷与窗口",
+      "observable": "精确相等性和各档耗时",
+      "focus": "运行期间检查精确相等性和各档耗时",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "compare"
+      ],
+      "source_anchors": [
+        "loom/comparison.py",
+        "loom/extraction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/comparison.py",
+          "loom/extraction.py"
+        ],
+        "functions": [
+          "compare",
+          "read_window"
+        ]
+      }
+    },
+    {
+      "id": "loom-0-switch-10",
+      "task_type": "功能开发",
+      "capability_family": "代次发布",
+      "subject": "revision",
+      "state": "条件切换",
+      "invariant": "实例与期望代均须匹配",
+      "observable": "安装结果或冲突",
+      "focus": "可消费的并发发布的先后资格",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "switch"
+      ],
+      "source_anchors": [
+        "loom/runtime.py",
+        "loom/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/runtime.py",
+          "loom/revisions.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      },
+      "extension_seam_id": "switch-10"
+    },
+    {
+      "id": "loom-1-switch-10",
+      "task_type": "代码重构",
+      "capability_family": "代次发布",
+      "subject": "revision",
+      "state": "条件切换",
+      "invariant": "实例与期望代均须匹配",
+      "observable": "安装结果或冲突",
+      "focus": "runtime 与 revisions 的职责契约",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "switch"
+      ],
+      "source_anchors": [
+        "loom/runtime.py",
+        "loom/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/runtime.py",
+          "loom/revisions.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "loom-2-switch-10",
+      "task_type": "功能优化",
+      "capability_family": "代次发布",
+      "subject": "revision",
+      "state": "条件切换",
+      "invariant": "实例与期望代均须匹配",
+      "observable": "安装结果或冲突",
+      "focus": "现有安装结果或冲突",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "switch"
+      ],
+      "source_anchors": [
+        "loom/runtime.py",
+        "loom/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/runtime.py",
+          "loom/revisions.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "loom-3-switch-10",
+      "task_type": "质量保障",
+      "capability_family": "代次发布",
+      "subject": "revision",
+      "state": "条件切换",
+      "invariant": "实例与期望代均须匹配",
+      "observable": "安装结果或冲突",
+      "focus": "独立核验实例与期望代均须匹配",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "switch"
+      ],
+      "source_anchors": [
+        "loom/runtime.py",
+        "loom/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/runtime.py",
+          "loom/revisions.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "loom-4-switch-10",
+      "task_type": "项目维护",
+      "capability_family": "代次发布",
+      "subject": "revision",
+      "state": "条件切换",
+      "invariant": "实例与期望代均须匹配",
+      "observable": "安装结果或冲突",
+      "focus": "交接依据为安装结果或冲突",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "switch"
+      ],
+      "source_anchors": [
+        "loom/runtime.py",
+        "loom/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/runtime.py",
+          "loom/revisions.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "loom-5-switch-10",
+      "task_type": "技术讨论",
+      "capability_family": "代次发布",
+      "subject": "revision",
+      "state": "条件切换",
+      "invariant": "实例与期望代均须匹配",
+      "observable": "安装结果或冲突",
+      "focus": "比较并发发布的先后资格",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "switch"
+      ],
+      "source_anchors": [
+        "loom/runtime.py",
+        "loom/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/runtime.py",
+          "loom/revisions.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "loom-6-switch-10",
+      "task_type": "问题排查与诊断",
+      "capability_family": "代次发布",
+      "subject": "revision",
+      "state": "条件切换",
+      "invariant": "实例与期望代均须匹配",
+      "observable": "安装结果或冲突",
+      "focus": "异常对照为并发发布的先后资格",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "switch"
+      ],
+      "source_anchors": [
+        "loom/runtime.py",
+        "loom/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/runtime.py",
+          "loom/revisions.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "loom-7-switch-10",
+      "task_type": "部署运维",
+      "capability_family": "代次发布",
+      "subject": "revision",
+      "state": "条件切换",
+      "invariant": "实例与期望代均须匹配",
+      "observable": "安装结果或冲突",
+      "focus": "运行期间检查安装结果或冲突",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "switch"
+      ],
+      "source_anchors": [
+        "loom/runtime.py",
+        "loom/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/runtime.py",
+          "loom/revisions.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "loom-0-restore-11",
+      "task_type": "功能开发",
+      "capability_family": "设置恢复",
+      "subject": "revision",
+      "state": "保留区内复原",
+      "invariant": "复原产生新代并标识来源",
+      "observable": "新代与来源代",
+      "focus": "可消费的恢复资格随保留区变化",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "loom/revisions.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/revisions.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      },
+      "extension_seam_id": "restore-11"
+    },
+    {
+      "id": "loom-1-restore-11",
+      "task_type": "代码重构",
+      "capability_family": "设置恢复",
+      "subject": "revision",
+      "state": "保留区内复原",
+      "invariant": "复原产生新代并标识来源",
+      "observable": "新代与来源代",
+      "focus": "revisions 与 runtime 的职责契约",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "loom/revisions.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/revisions.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "loom-2-restore-11",
+      "task_type": "功能优化",
+      "capability_family": "设置恢复",
+      "subject": "revision",
+      "state": "保留区内复原",
+      "invariant": "复原产生新代并标识来源",
+      "observable": "新代与来源代",
+      "focus": "现有新代与来源代",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "loom/revisions.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/revisions.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "loom-3-restore-11",
+      "task_type": "质量保障",
+      "capability_family": "设置恢复",
+      "subject": "revision",
+      "state": "保留区内复原",
+      "invariant": "复原产生新代并标识来源",
+      "observable": "新代与来源代",
+      "focus": "独立核验复原产生新代并标识来源",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "loom/revisions.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/revisions.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "loom-4-restore-11",
+      "task_type": "项目维护",
+      "capability_family": "设置恢复",
+      "subject": "revision",
+      "state": "保留区内复原",
+      "invariant": "复原产生新代并标识来源",
+      "observable": "新代与来源代",
+      "focus": "交接依据为新代与来源代",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "loom/revisions.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/revisions.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "loom-5-restore-11",
+      "task_type": "技术讨论",
+      "capability_family": "设置恢复",
+      "subject": "revision",
+      "state": "保留区内复原",
+      "invariant": "复原产生新代并标识来源",
+      "observable": "新代与来源代",
+      "focus": "比较恢复资格随保留区变化",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "loom/revisions.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/revisions.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "loom-6-restore-11",
+      "task_type": "问题排查与诊断",
+      "capability_family": "设置恢复",
+      "subject": "revision",
+      "state": "保留区内复原",
+      "invariant": "复原产生新代并标识来源",
+      "observable": "新代与来源代",
+      "focus": "异常对照为恢复资格随保留区变化",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "loom/revisions.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/revisions.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "loom-7-restore-11",
+      "task_type": "部署运维",
+      "capability_family": "设置恢复",
+      "subject": "revision",
+      "state": "保留区内复原",
+      "invariant": "复原产生新代并标识来源",
+      "observable": "新代与来源代",
+      "focus": "运行期间检查新代与来源代",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "loom/revisions.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/revisions.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "change",
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "loom-0-state-12",
+      "task_type": "功能开发",
+      "capability_family": "现场观测",
+      "subject": "process",
+      "state": "运行中",
+      "invariant": "区分进程累计与单次读数",
+      "observable": "实例标识和内核计数",
+      "focus": "可消费的进程计数与请求窗口的口径",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "state"
+      ],
+      "source_anchors": [
+        "loom/process.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/process.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "resources",
+          "snapshot"
+        ]
+      },
+      "extension_seam_id": "state-12"
+    },
+    {
+      "id": "loom-1-state-12",
+      "task_type": "代码重构",
+      "capability_family": "现场观测",
+      "subject": "process",
+      "state": "运行中",
+      "invariant": "区分进程累计与单次读数",
+      "observable": "实例标识和内核计数",
+      "focus": "process 与 runtime 的职责契约",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "state"
+      ],
+      "source_anchors": [
+        "loom/process.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/process.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "resources",
+          "snapshot"
+        ]
+      }
+    },
+    {
+      "id": "loom-2-state-12",
+      "task_type": "功能优化",
+      "capability_family": "现场观测",
+      "subject": "process",
+      "state": "运行中",
+      "invariant": "区分进程累计与单次读数",
+      "observable": "实例标识和内核计数",
+      "focus": "现有实例标识和内核计数",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "state"
+      ],
+      "source_anchors": [
+        "loom/process.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/process.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "resources",
+          "snapshot"
+        ]
+      }
+    },
+    {
+      "id": "loom-3-state-12",
+      "task_type": "质量保障",
+      "capability_family": "现场观测",
+      "subject": "process",
+      "state": "运行中",
+      "invariant": "区分进程累计与单次读数",
+      "observable": "实例标识和内核计数",
+      "focus": "独立核验区分进程累计与单次读数",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "state"
+      ],
+      "source_anchors": [
+        "loom/process.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/process.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "resources",
+          "snapshot"
+        ]
+      }
+    },
+    {
+      "id": "loom-4-state-12",
+      "task_type": "项目维护",
+      "capability_family": "现场观测",
+      "subject": "process",
+      "state": "运行中",
+      "invariant": "区分进程累计与单次读数",
+      "observable": "实例标识和内核计数",
+      "focus": "交接依据为实例标识和内核计数",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "state"
+      ],
+      "source_anchors": [
+        "loom/process.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/process.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "resources",
+          "snapshot"
+        ]
+      }
+    },
+    {
+      "id": "loom-5-state-12",
+      "task_type": "技术讨论",
+      "capability_family": "现场观测",
+      "subject": "process",
+      "state": "运行中",
+      "invariant": "区分进程累计与单次读数",
+      "observable": "实例标识和内核计数",
+      "focus": "比较进程计数与请求窗口的口径",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "state"
+      ],
+      "source_anchors": [
+        "loom/process.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/process.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "resources",
+          "snapshot"
+        ]
+      }
+    },
+    {
+      "id": "loom-6-state-12",
+      "task_type": "问题排查与诊断",
+      "capability_family": "现场观测",
+      "subject": "process",
+      "state": "运行中",
+      "invariant": "区分进程累计与单次读数",
+      "observable": "实例标识和内核计数",
+      "focus": "异常对照为进程计数与请求窗口的口径",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "state"
+      ],
+      "source_anchors": [
+        "loom/process.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/process.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "resources",
+          "snapshot"
+        ]
+      }
+    },
+    {
+      "id": "loom-7-state-12",
+      "task_type": "部署运维",
+      "capability_family": "现场观测",
+      "subject": "process",
+      "state": "运行中",
+      "invariant": "区分进程累计与单次读数",
+      "observable": "实例标识和内核计数",
+      "focus": "运行期间检查实例标识和内核计数",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "state"
+      ],
+      "source_anchors": [
+        "loom/process.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/process.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "resources",
+          "snapshot"
+        ]
+      }
+    },
+    {
+      "id": "loom-0-receipt-13",
+      "task_type": "功能开发",
+      "capability_family": "接单归属",
+      "subject": "ticket",
+      "state": "跨代完成",
+      "invariant": "接单后不再重选档位",
+      "observable": "请求号和实际代次",
+      "focus": "可消费的跨代在途的责任边界",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/service.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/service.py"
+        ],
+        "functions": [
+          "begin",
+          "handle"
+        ]
+      },
+      "extension_seam_id": "receipt-13"
+    },
+    {
+      "id": "loom-1-receipt-13",
+      "task_type": "代码重构",
+      "capability_family": "接单归属",
+      "subject": "ticket",
+      "state": "跨代完成",
+      "invariant": "接单后不再重选档位",
+      "observable": "请求号和实际代次",
+      "focus": "activity 与 service 的职责契约",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/service.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/service.py"
+        ],
+        "functions": [
+          "begin",
+          "handle"
+        ]
+      }
+    },
+    {
+      "id": "loom-2-receipt-13",
+      "task_type": "功能优化",
+      "capability_family": "接单归属",
+      "subject": "ticket",
+      "state": "跨代完成",
+      "invariant": "接单后不再重选档位",
+      "observable": "请求号和实际代次",
+      "focus": "现有请求号和实际代次",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/service.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/service.py"
+        ],
+        "functions": [
+          "begin",
+          "handle"
+        ]
+      }
+    },
+    {
+      "id": "loom-3-receipt-13",
+      "task_type": "质量保障",
+      "capability_family": "接单归属",
+      "subject": "ticket",
+      "state": "跨代完成",
+      "invariant": "接单后不再重选档位",
+      "observable": "请求号和实际代次",
+      "focus": "独立核验接单后不再重选档位",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/service.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/service.py"
+        ],
+        "functions": [
+          "begin",
+          "handle"
+        ]
+      }
+    },
+    {
+      "id": "loom-4-receipt-13",
+      "task_type": "项目维护",
+      "capability_family": "接单归属",
+      "subject": "ticket",
+      "state": "跨代完成",
+      "invariant": "接单后不再重选档位",
+      "observable": "请求号和实际代次",
+      "focus": "交接依据为请求号和实际代次",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/service.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/service.py"
+        ],
+        "functions": [
+          "begin",
+          "handle"
+        ]
+      }
+    },
+    {
+      "id": "loom-5-receipt-13",
+      "task_type": "技术讨论",
+      "capability_family": "接单归属",
+      "subject": "ticket",
+      "state": "跨代完成",
+      "invariant": "接单后不再重选档位",
+      "observable": "请求号和实际代次",
+      "focus": "比较跨代在途的责任边界",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/service.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/service.py"
+        ],
+        "functions": [
+          "begin",
+          "handle"
+        ]
+      }
+    },
+    {
+      "id": "loom-6-receipt-13",
+      "task_type": "问题排查与诊断",
+      "capability_family": "接单归属",
+      "subject": "ticket",
+      "state": "跨代完成",
+      "invariant": "接单后不再重选档位",
+      "observable": "请求号和实际代次",
+      "focus": "异常对照为跨代在途的责任边界",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/service.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/service.py"
+        ],
+        "functions": [
+          "begin",
+          "handle"
+        ]
+      }
+    },
+    {
+      "id": "loom-7-receipt-13",
+      "task_type": "部署运维",
+      "capability_family": "接单归属",
+      "subject": "ticket",
+      "state": "跨代完成",
+      "invariant": "接单后不再重选档位",
+      "observable": "请求号和实际代次",
+      "focus": "运行期间检查请求号和实际代次",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/service.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/service.py"
+        ],
+        "functions": [
+          "begin",
+          "handle"
+        ]
+      }
+    },
+    {
+      "id": "loom-0-receipt-14",
+      "task_type": "功能开发",
+      "capability_family": "记录留存",
+      "subject": "ticket",
+      "state": "离开保留区",
+      "invariant": "过期区别于未接单",
+      "observable": "过期与未找到状态",
+      "focus": "可消费的过期时可采信的证据",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/activity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/activity.py"
+        ],
+        "functions": [
+          "receipt",
+          "finish"
+        ]
+      },
+      "extension_seam_id": "receipt-14"
+    },
+    {
+      "id": "loom-1-receipt-14",
+      "task_type": "代码重构",
+      "capability_family": "记录留存",
+      "subject": "ticket",
+      "state": "离开保留区",
+      "invariant": "过期区别于未接单",
+      "observable": "过期与未找到状态",
+      "focus": "inspection 与 activity 的职责契约",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/activity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/activity.py"
+        ],
+        "functions": [
+          "receipt",
+          "finish"
+        ]
+      }
+    },
+    {
+      "id": "loom-2-receipt-14",
+      "task_type": "功能优化",
+      "capability_family": "记录留存",
+      "subject": "ticket",
+      "state": "离开保留区",
+      "invariant": "过期区别于未接单",
+      "observable": "过期与未找到状态",
+      "focus": "现有过期与未找到状态",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/activity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/activity.py"
+        ],
+        "functions": [
+          "receipt",
+          "finish"
+        ]
+      }
+    },
+    {
+      "id": "loom-3-receipt-14",
+      "task_type": "质量保障",
+      "capability_family": "记录留存",
+      "subject": "ticket",
+      "state": "离开保留区",
+      "invariant": "过期区别于未接单",
+      "observable": "过期与未找到状态",
+      "focus": "独立核验过期区别于未接单",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/activity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/activity.py"
+        ],
+        "functions": [
+          "receipt",
+          "finish"
+        ]
+      }
+    },
+    {
+      "id": "loom-4-receipt-14",
+      "task_type": "项目维护",
+      "capability_family": "记录留存",
+      "subject": "ticket",
+      "state": "离开保留区",
+      "invariant": "过期区别于未接单",
+      "observable": "过期与未找到状态",
+      "focus": "交接依据为过期与未找到状态",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/activity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/activity.py"
+        ],
+        "functions": [
+          "receipt",
+          "finish"
+        ]
+      }
+    },
+    {
+      "id": "loom-5-receipt-14",
+      "task_type": "技术讨论",
+      "capability_family": "记录留存",
+      "subject": "ticket",
+      "state": "离开保留区",
+      "invariant": "过期区别于未接单",
+      "observable": "过期与未找到状态",
+      "focus": "比较过期时可采信的证据",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/activity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/activity.py"
+        ],
+        "functions": [
+          "receipt",
+          "finish"
+        ]
+      }
+    },
+    {
+      "id": "loom-6-receipt-14",
+      "task_type": "问题排查与诊断",
+      "capability_family": "记录留存",
+      "subject": "ticket",
+      "state": "离开保留区",
+      "invariant": "过期区别于未接单",
+      "observable": "过期与未找到状态",
+      "focus": "异常对照为过期时可采信的证据",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/activity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/activity.py"
+        ],
+        "functions": [
+          "receipt",
+          "finish"
+        ]
+      }
+    },
+    {
+      "id": "loom-7-receipt-14",
+      "task_type": "部署运维",
+      "capability_family": "记录留存",
+      "subject": "ticket",
+      "state": "离开保留区",
+      "invariant": "过期区别于未接单",
+      "observable": "过期与未找到状态",
+      "focus": "运行期间检查过期与未找到状态",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "loom/inspection.py",
+        "loom/activity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/inspection.py",
+          "loom/activity.py"
+        ],
+        "functions": [
+          "receipt",
+          "finish"
+        ]
+      }
+    },
+    {
+      "id": "loom-0-latency-15",
+      "task_type": "功能开发",
+      "capability_family": "耗时分组",
+      "subject": "sample",
+      "state": "按代与操作筛选",
+      "invariant": "只对成功样本求最近秩",
+      "observable": "尾部耗时和样本数",
+      "focus": "可消费的样本淘汰的判定范围",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "latency"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "percentiles",
+          "latency"
+        ]
+      },
+      "extension_seam_id": "latency-15"
+    },
+    {
+      "id": "loom-1-latency-15",
+      "task_type": "代码重构",
+      "capability_family": "耗时分组",
+      "subject": "sample",
+      "state": "按代与操作筛选",
+      "invariant": "只对成功样本求最近秩",
+      "observable": "尾部耗时和样本数",
+      "focus": "activity 与 runtime 的职责契约",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "latency"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "percentiles",
+          "latency"
+        ]
+      }
+    },
+    {
+      "id": "loom-2-latency-15",
+      "task_type": "功能优化",
+      "capability_family": "耗时分组",
+      "subject": "sample",
+      "state": "按代与操作筛选",
+      "invariant": "只对成功样本求最近秩",
+      "observable": "尾部耗时和样本数",
+      "focus": "现有尾部耗时和样本数",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "latency"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "percentiles",
+          "latency"
+        ]
+      }
+    },
+    {
+      "id": "loom-3-latency-15",
+      "task_type": "质量保障",
+      "capability_family": "耗时分组",
+      "subject": "sample",
+      "state": "按代与操作筛选",
+      "invariant": "只对成功样本求最近秩",
+      "observable": "尾部耗时和样本数",
+      "focus": "独立核验只对成功样本求最近秩",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "latency"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "percentiles",
+          "latency"
+        ]
+      }
+    },
+    {
+      "id": "loom-4-latency-15",
+      "task_type": "项目维护",
+      "capability_family": "耗时分组",
+      "subject": "sample",
+      "state": "按代与操作筛选",
+      "invariant": "只对成功样本求最近秩",
+      "observable": "尾部耗时和样本数",
+      "focus": "交接依据为尾部耗时和样本数",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "latency"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "percentiles",
+          "latency"
+        ]
+      }
+    },
+    {
+      "id": "loom-5-latency-15",
+      "task_type": "技术讨论",
+      "capability_family": "耗时分组",
+      "subject": "sample",
+      "state": "按代与操作筛选",
+      "invariant": "只对成功样本求最近秩",
+      "observable": "尾部耗时和样本数",
+      "focus": "比较样本淘汰的判定范围",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "latency"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "percentiles",
+          "latency"
+        ]
+      }
+    },
+    {
+      "id": "loom-6-latency-15",
+      "task_type": "问题排查与诊断",
+      "capability_family": "耗时分组",
+      "subject": "sample",
+      "state": "按代与操作筛选",
+      "invariant": "只对成功样本求最近秩",
+      "observable": "尾部耗时和样本数",
+      "focus": "异常对照为样本淘汰的判定范围",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "latency"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "percentiles",
+          "latency"
+        ]
+      }
+    },
+    {
+      "id": "loom-7-latency-15",
+      "task_type": "部署运维",
+      "capability_family": "耗时分组",
+      "subject": "sample",
+      "state": "按代与操作筛选",
+      "invariant": "只对成功样本求最近秩",
+      "observable": "尾部耗时和样本数",
+      "focus": "运行期间检查尾部耗时和样本数",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "latency"
+      ],
+      "source_anchors": [
+        "loom/activity.py",
+        "loom/runtime.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "loom/activity.py",
+          "loom/runtime.py"
+        ],
+        "functions": [
+          "percentiles",
+          "latency"
+        ]
+      }
+    }
+  ]
+}
